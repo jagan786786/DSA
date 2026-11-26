@@ -112,6 +112,49 @@ LeetCode 152 guarantees that the product of *any* subarray fits in a 32-bit int,
 Outside that guarantee the intermediates are what blow up first, and they need `long`. The
 sum version has the same shape of risk at a much larger scale.
 
+## Repeated k times — decompose at the seam
+
+See [maxSubArrayRepeated.java](maxSubArrayRepeated.java) /
+[maxSubArrayRepeated.js](maxSubArrayRepeated.js). Given `arr` repeated `k` times, the trap is
+building the concatenation: that is `O(n · k)` time and, for a large `k`, does not fit in memory.
+
+The move is to describe a window instead of constructing one. Any window in the k-copy array is
+three parts — a **suffix** of some copy, then `m` **whole copies**, then a **prefix** of a later
+copy:
+
+```
+sum = suffix + m · total + prefix,    0 ≤ m ≤ k - 2
+```
+
+That reduces the whole problem to picking `m`, and the sign of `total` picks it:
+
+- `total ≤ 0` → extra copies only subtract, so `m = 0`. Kadane over **two** copies, which already
+  contains both the windows inside one copy and the best seam-crossing `suffix + prefix`.
+- `total > 0` → take every copy going, `m = k - 2`: Kadane over two copies, plus `(k - 2) · total`.
+
+So one Kadane pass over `min(k, 2)` copies covers both cases, with `i % n` standing in for the
+concatenation. `O(n)` regardless of `k`.
+
+### Why adding `(k - 2) · total` is safe
+
+It is only valid if `best2` is the seam-crossing window, since that is the pair the whole copies
+slot between. Padding a window that lives inside a single copy would count sums no real window
+collects. When `total > 0` it can't be that kind of window:
+
+```
+maxSuffix + maxPrefix  ≥  suffix[l..n-1] + prefix[0..r]
+                       =  best1 + (total - best1) + best1
+                       =  best1 + total
+```
+
+Split the best single-copy window `[l, r]`; the leftovers on either side of it sum to
+`total - best1`, which is what collapses the middle line. With `total > 0` that puts the
+seam-crossing window strictly above *any* single-copy window, so `best2` is `maxSuffix +
+maxPrefix` and the padding is exactly right.
+
+**`long` is load-bearing**, not defensive: `(k - 2) · total` grows without bound in `k` even when
+every element is tiny, so `{1, 2}` with `k = 10⁹` already overruns `int` at `3 · 10⁹`.
+
 ## What stays the same across variants
 
 The skeleton never changes: *fold left, keep whatever state makes the ending-at-`i` recurrence
