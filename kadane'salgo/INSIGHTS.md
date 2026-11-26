@@ -1,7 +1,7 @@
 # Kadane's Algorithm — Insights
 
 Notes on the one idea behind Kadane's algorithm, and how it bends to fit the variants that
-show up in interviews (max sum, max product, circular, 2D).
+show up in interviews (max sum, max product, repeated k times, circular, 2D).
 
 ## The one idea
 
@@ -166,6 +166,7 @@ local, track `best` separately.* Only the state changes.
 | Max product subarray | `currMax`, `currMin` — negatives flip the ordering |
 | Min sum subarray | `currMin`, or Kadane on the negated array |
 | Max circular sum | max-sum **and** min-sum; answer is `max(maxSum, total - minSum)`, guarded for the all-negative case where the min subarray is the whole array |
+| Max sum, array repeated k times | Kadane over `min(k, 2)` copies via `i % n`; add `(k - 2) · total` when `total > 0`. Needs `long` |
 | Max sum 2D submatrix | fix a pair of rows, compress columns to a 1D array, run Kadane — `O(rows² · cols)` |
 | Max sum with indices | add `start` / `end`, update `start = i` on the restart branch |
 | Max sum, at most one deletion | two Kadane states: best ending here with no deletion, and with one used |
